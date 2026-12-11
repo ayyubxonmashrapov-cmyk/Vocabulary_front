@@ -1,0 +1,28 @@
+/** UI kit — barcha komponentlar shu yerdan import qilinadi: `import { Button, Modal } from '@/components/ui'` */
+export { Avatar, type AvatarProps } from './Avatar';
+export { Badge, type BadgeProps, type BadgeVariant } from './Badge';
+export { Button, type ButtonProps } from './Button';
+export { buttonVariants, type ButtonSize, type ButtonVariant } from './button-variants';
+export { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from './Card';
+export { Checkbox, type CheckboxProps } from './Checkbox';
+export { ConfirmDialog, ConfirmProvider, type ConfirmDialogProps } from './ConfirmDialog';
+export type { ConfirmOptions } from './confirm-context';
+export { Drawer, type DrawerProps } from './Drawer';
+export { EmptyState, ErrorState, type EmptyStateProps } from './EmptyState';
+export { FormField, type FormFieldProps } from './FormField';
+export { Input, type InputProps } from './Input';
+export { Label } from './Label';
+export { Menu, MenuItem, MenuLabel, MenuSeparator } from './Menu';
+export { Modal, type ModalProps } from './Modal';
+export { PageHeader, type PageHeaderProps } from './PageHeader';
+export { Pagination, type PaginationProps } from './Pagination';
+export { SearchInput, type SearchInputProps } from './SearchInput';
+export { SpeakButton } from './SpeakButton';
+export { Select, type SelectOption, type SelectProps } from './Select';
+export { PageLoader, Skeleton, Spinner } from './Spinner';
+export { Switch, type SwitchProps } from './Switch';
+export { TBody, TD, TH, THead, TR, Table } from './Table';
+export { Tabs, TabsContent, TabsList, TabsNav, TabsTrigger } from './Tabs';
+export { Textarea, type TextareaProps } from './Textarea';
+export { Toaster } from './Toaster';
+export { useConfirm } from './useConfirm';

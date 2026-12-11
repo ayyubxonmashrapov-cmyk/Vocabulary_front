@@ -1,0 +1,88 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/*
+ * Dizayn tokenlari — HSL kanallar ("H S% L%"), Tailwind'da `bg-primary/10` kabi
+ * alpha bilan ishlatish uchun. Yangi rang kerak bo'lsa shu yerga va
+ * tailwind.config.ts ga qo'shing (shared o'zgarish — hisobotda so'rang).
+ */
+@layer base {
+  :root {
+    --background: 220 20% 98%;
+    --surface: 0 0% 100%;
+    --surface-2: 220 16% 96%;
+    --border: 220 13% 90%;
+    --input: 220 13% 86%;
+    --ring: 238 52% 52%;
+    --foreground: 224 28% 14%;
+    --muted: 220 14% 95%;
+    --muted-foreground: 220 9% 44%;
+    --primary: 238 48% 42%;
+    --primary-foreground: 0 0% 100%;
+    --primary-soft: 238 60% 96%;
+    --accent: 174 60% 32%;
+    --accent-foreground: 0 0% 100%;
+    --destructive: 0 68% 50%;
+    --destructive-foreground: 0 0% 100%;
+    --destructive-soft: 0 80% 96%;
+    --success: 152 58% 34%;
+    --success-foreground: 0 0% 100%;
+    --success-soft: 150 55% 94%;
+    --warning: 36 92% 42%;
+    --warning-foreground: 0 0% 100%;
+    --warning-soft: 42 95% 93%;
+    color-scheme: light;
+  }
+
+  .dark {
+    --background: 228 22% 8%;
+    --surface: 228 20% 11%;
+    --surface-2: 228 18% 14%;
+    --border: 228 14% 20%;
+    --input: 228 14% 26%;
+    --ring: 236 70% 70%;
+    --foreground: 220 20% 93%;
+    --muted: 228 16% 16%;
+    --muted-foreground: 220 10% 64%;
+    --primary: 236 70% 70%;
+    --primary-foreground: 230 35% 10%;
+    --primary-soft: 236 35% 18%;
+    --accent: 172 50% 50%;
+    --accent-foreground: 180 40% 8%;
+    --destructive: 0 72% 62%;
+    --destructive-foreground: 0 0% 100%;
+    --destructive-soft: 0 40% 18%;
+    --success: 150 50% 52%;
+    --success-foreground: 150 40% 8%;
+    --success-soft: 150 30% 15%;
+    --warning: 38 90% 58%;
+    --warning-foreground: 38 50% 10%;
+    --warning-soft: 38 40% 15%;
+    color-scheme: dark;
+  }
+
+  * {
+    @apply border-border;
+  }
+
+  html {
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    @apply bg-background font-sans text-foreground antialiased;
+    font-feature-settings: 'cv11', 'ss01';
+  }
+
+  :focus-visible {
+    @apply outline-none ring-2 ring-ring ring-offset-2 ring-offset-background;
+  }
+}
+
+@layer components {
+  /** So'z sarlavhalari (headword) uchun serif uslub */
+  .headword {
+    @apply font-serif font-semibold tracking-tight;
+  }
+}
