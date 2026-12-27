@@ -7,6 +7,7 @@ import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tansta
 import { toast } from 'sonner';
 import { api, cleanParams, getErrorMessage, unwrap } from '@/api/client';
 import type { ApiResponse, Paginated, WordListItem } from '@/api/types';
+import { useAuth } from '@/features/auth/useAuth';
 import type {
   DidYouMeanItem,
   MeaningHit,
@@ -185,13 +186,14 @@ const SEARCH_RECORD_DEDUPE_MS = 60 * 1000;
 let lastRecorded: { key: string; at: number } | null = null;
 
 /**
- * Qidiruvni tarixga yozadi (faqat ma'noli so'rovlar: ≥ 2 belgi). Xatolar jimgina e'tiborsiz qoldiriladi.
+ * Qidiruvni tarixga yozadi (faqat tizimga kirganlar va ma'noli so'rovlar: ≥ 2 belgi). Xatolar jimgina e'tiborsiz qoldiriladi.
  * `force` — tanlov/natija bosilganda resultCount ni yangilash uchun dedupe'ni chetlab o'tadi.
  */
 export function useRecordSearch() {
   const qc = useQueryClient();
+  const { isAuthenticated } = useAuth();
   return (dto: RecordSearchDto, force = false) => {
-    if (!isMeaningfulQuery(dto.query)) return;
+    if (!isAuthenticated || !isMeaningfulQuery(dto.query)) return;
     const key = `${normalizeText(dto.query)}|${dto.dictionaryId ?? ''}`;
     const now = Date.now();
     if (!force && lastRecorded?.key === key && now - lastRecorded.at < SEARCH_RECORD_DEDUPE_MS) {

@@ -128,13 +128,19 @@ relations (see the comments in the file).
 | `refetchMe()`                                          | Call after changing the profile or avatar so the header avatar and name update                                                                                                                                                         |
 | `<Can perm=… fallback?>`                               | `<Can perm="dictionaries:create"><Button>Qo'shish</Button></Can>`                                                                                                                                                                      |
 | `<RequirePermission perm=… fallback?>`                 | Page-level guard (default fallback is `<Forbidden/>`)                                                                                                                                                                                  |
-| `<RequireAuth>`, `<RequireGuest>`                      | Already applied in `app/router.tsx`                                                                                                                                                                                                    |
+| `<RequireAuth>`, `<RequireGuest>`                      | Already applied through `withAuth` and `app/router.tsx`                                                                                                                                                                                |
 | `PermissionKey`, `manage(resource)`                    | Typed permission keys; `manage('words')` → `['words:create','words:update','words:delete']`                                                                                                                                            |
 | `authApi`, `AUTH_ME_KEY`, `AUTH_SESSIONS_KEY`          | `authApi.sessions()`, `authApi.revokeSession(id)`, `authApi.signoutAll()`                                                                                                                                                              |
 | `withPermission(perm, routes)` (`@/app/route-helpers`) | Wraps a group of routes in a permission guard (in your `routes.tsx`)                                                                                                                                                                   |
 | `page(() => import('./pages/X'))`                      | Lazy route loader: `{ path: 'x', lazy: page(() => import('./pages/X')) }`                                                                                                                                                              |
 
-GET endpoints are open to any logged-in user, except user data (`/users`, `/user-roles`,
+The dictionary works without an account. Home, dictionaries, words, search and the word of the day are
+public, and guests see only active dictionaries. Routes that need an account are wrapped in
+`withAuth([...])` (`@/app/route-helpers`): guests see `<SignInRequired/>` there. For a single action,
+show `<SignInPrompt/>`, as `SaveWordButton` does: the word is saved after sign-in. Pass
+`isAuthenticated` as `enabled` to queries for personal data on public pages.
+
+Other GET endpoints are open to any logged-in user, except user data (`/users`, `/user-roles`,
 `/user-permissions`), which needs `users:read`. Mutations need
 `resource:action` (the full list is in `features/auth/permissions.ts`).
 

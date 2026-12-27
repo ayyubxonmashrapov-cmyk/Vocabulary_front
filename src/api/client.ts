@@ -40,8 +40,8 @@ let refreshPromise: Promise<void> | null = null;
 let authFailureHandler: (() => void) | null = null;
 
 /**
- * Refresh muvaffaqiyatsiz bo'lganda chaqiriladigan handler (App darajasida
- * bir marta ro'yxatdan o'tkaziladi: auth keshini tozalaydi va /login ga yo'naltiradi).
+ * Refresh rad etilganda (401) chaqiriladigan handler. App darajasida bir marta
+ * ro'yxatdan o'tkaziladi: foydalanuvchini mehmon holatiga o'tkazadi.
  */
 export function setAuthFailureHandler(handler: (() => void) | null) {
   authFailureHandler = handler;
@@ -79,8 +79,13 @@ api.interceptors.response.use(
     try {
       await refreshSession();
     } catch (refreshError) {
+      // Tarmoq yoki server xatosi sessiya tugaganini bildirmaydi
+      if (getErrorStatus(refreshError) !== 401) return Promise.reject(refreshError);
       authFailureHandler?.();
-      return Promise.reject(refreshError);
+      // Server eskirgan cookie'larni tozaladi: ochiq ma'lumot endi mehmon sifatida olinadi
+      if (original.method !== 'get' || original.url?.startsWith('/auth/')) {
+        return Promise.reject(error);
+      }
     }
     return api(original);
   },

@@ -1,6 +1,7 @@
 import { ChevronRight, History } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { Card, Skeleton } from '@/components/ui';
+import { useAuth } from '@/features/auth/useAuth';
 import { useRecentViews } from './api';
 import { PosBadge } from './components/Bits';
 import { HOME_RECENT_LIMIT } from './constants';
@@ -8,10 +9,11 @@ import { timeAgo } from './utils';
 
 /**
  * SLOT (Agent D): bosh sahifadagi "Yaqinda ko'rilganlar".
- * Bo'sh bo'lsa yoki xato bo'lsa — hech narsa ko'rsatmaydi (grid `empty:hidden`).
+ * Mehmonga, bo'sh bo'lsa yoki xato bo'lsa — hech narsa ko'rsatmaydi (grid `empty:hidden`).
  */
 export function RecentlyViewed() {
-  const q = useRecentViews(HOME_RECENT_LIMIT);
+  const { isAuthenticated } = useAuth();
+  const q = useRecentViews(HOME_RECENT_LIMIT, isAuthenticated);
 
   if (q.isLoading) {
     return (
@@ -25,7 +27,7 @@ export function RecentlyViewed() {
       </Card>
     );
   }
-  const items = q.data?.items ?? [];
+  const items = isAuthenticated ? (q.data?.items ?? []) : [];
   if (items.length === 0) return null;
 
   return (

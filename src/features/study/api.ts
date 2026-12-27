@@ -92,10 +92,11 @@ function setStreak(qc: QueryClient, activity: ActivitySummary) {
   qc.setQueryData(STUDY_STREAK_KEY, activity);
 }
 
-export function useStreak() {
+export function useStreak(enabled = true) {
   return useQuery({
     queryKey: STUDY_STREAK_KEY,
     queryFn: studyApi.streak,
+    enabled,
     staleTime: 60_000,
   });
 }

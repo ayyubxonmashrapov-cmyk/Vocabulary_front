@@ -1,14 +1,18 @@
 import { ListPlus, Star } from 'lucide-react';
 import { useState } from 'react';
+import { SignInPrompt } from '@/features/auth/components/SignInPrompt';
+import { useAuth } from '@/features/auth/useAuth';
 import { cn } from '@/lib/cn';
 import { useSavedStatus, useToggleSaved } from './api';
 import { SaveToListModal } from './components/SaveToListModal';
+import { setPendingSave } from './pendingSaveStore';
 
 /**
  * SLOT (Agent L): yulduzcha — ma'noni "Saqlanganlar"ga qo'shish/olib tashlash (optimistik)
  * + "Ro'yxatga qo'shish…" tugmasi (ro'yxatlarni tanlash / yangi ro'yxat yaratish modali).
  * Renderlanadigan joylar: so'z sahifasidagi har bir ma'no (MeaningItem) va qidiruv natijasi (WordResultItem,
  * `meaningId` = firstMeaning.id; firstMeaning yo'q bo'lsa `meaningId` undefined → hech narsa chiqmaydi).
+ * Mehmon bossa, kirish taklif qilinadi va yulduzchali ma'no kirgandan keyin saqlanadi (`PendingSave`).
  * Holat GET /saved/status orqali olinadi — bir vaqtda render bo'lgan tugmalar bitta so'rovga yig'iladi.
  */
 export interface SaveWordButtonProps {
@@ -20,13 +24,15 @@ export interface SaveWordButtonProps {
 }
 
 export function SaveWordButton({ meaningId, size = 'md', className }: SaveWordButtonProps) {
-  const status = useSavedStatus(meaningId);
+  const { isAuthenticated } = useAuth();
+  const status = useSavedStatus(isAuthenticated ? meaningId : null);
   const toggle = useToggleSaved();
   const [pickerOpen, setPickerOpen] = useState(false);
+  const [prompt, setPrompt] = useState<'save' | 'list' | null>(null);
 
   if (!meaningId) return null;
 
-  const saved = status.data?.inDefault ?? false;
+  const saved = isAuthenticated && (status.data?.inDefault ?? false);
   const otherLists = (status.data?.listIds.length ?? 0) - (saved ? 1 : 0);
   const loading = status.isLoading;
   const sm = size === 'sm';
@@ -44,7 +50,9 @@ export function SaveWordButton({ meaningId, size = 'md', className }: SaveWordBu
         aria-label={saved ? 'Saqlanganlardan olib tashlash' : 'Saqlash'}
         title={saved ? 'Saqlanganlardan olib tashlash' : "Saqlanganlarga qo'shish"}
         disabled={loading}
-        onClick={() => toggle.mutate({ meaningId, saved: !saved })}
+        onClick={() =>
+          isAuthenticated ? toggle.mutate({ meaningId, saved: !saved }) : setPrompt('save')
+        }
         className={cn(
           btn,
           saved
@@ -63,7 +71,7 @@ export function SaveWordButton({ meaningId, size = 'md', className }: SaveWordBu
         aria-label="Ro'yxatga qo'shish…"
         title={otherLists > 0 ? `Yana ${otherLists} ta ro'yxatda` : "Ro'yxatga qo'shish…"}
         disabled={loading}
-        onClick={() => setPickerOpen(true)}
+        onClick={() => (isAuthenticated ? setPickerOpen(true) : setPrompt('list'))}
         className={cn(
           btn,
           'relative',
@@ -82,6 +90,18 @@ export function SaveWordButton({ meaningId, size = 'md', className }: SaveWordBu
       </button>
       {pickerOpen && (
         <SaveToListModal open onClose={() => setPickerOpen(false)} meaningId={meaningId} />
+      )}
+      {prompt && (
+        <SignInPrompt
+          onClose={() => setPrompt(null)}
+          title="So'zni saqlash uchun kiring"
+          description={
+            prompt === 'save'
+              ? "Kirganingizdan so'ng bu so'z saqlanadi va shu sahifaga qaytasiz."
+              : "Kirganingizdan so'ng shu sahifaga qaytib, ro'yxatni tanlaysiz."
+          }
+          onProceed={prompt === 'save' ? () => setPendingSave(meaningId) : undefined}
+        />
       )}
     </div>
   );

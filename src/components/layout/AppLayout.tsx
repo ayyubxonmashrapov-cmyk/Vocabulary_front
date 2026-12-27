@@ -1,15 +1,17 @@
 import { useState } from 'react';
 import { Outlet } from 'react-router-dom';
 import { Drawer } from '@/components/ui';
+import { PendingSave } from '@/features/word-lists/PendingSave';
 import { Header } from './Header';
 import { Logo } from './Logo';
 import { Sidebar, SidebarNav } from './Sidebar';
 
-/** Tizimga kirgan foydalanuvchi uchun asosiy layout: sidebar + header + kontent. */
+/** Asosiy layout (mehmon va tizimga kirganlar uchun): sidebar + header + kontent. */
 export function AppLayout() {
   const [mobileOpen, setMobileOpen] = useState(false);
   return (
     <div className="min-h-screen bg-background">
+      <PendingSave />
       <Sidebar />
       <Drawer
         open={mobileOpen}

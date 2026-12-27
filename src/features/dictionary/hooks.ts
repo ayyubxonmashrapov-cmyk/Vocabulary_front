@@ -22,8 +22,8 @@ import type { Dictionary, ID, Property, PropertyCategory, WordDetail } from '@/a
 const OPTIONS_LIMIT = 100;
 
 /** Barcha tillar (select uchun). */
-export function useLanguages() {
-  return languageHooks.useList({ limit: OPTIONS_LIMIT });
+export function useLanguages(enabled = true) {
+  return languageHooks.useList({ limit: OPTIONS_LIMIT }, { enabled });
 }
 
 /** Faol lug'atlar (bosh sahifa: selektor, kartalar, natijalardagi lug'at nomi). */

@@ -1,6 +1,6 @@
 import type { ComponentType } from 'react';
 import { Outlet, type RouteObject } from 'react-router-dom';
-import { RequirePermission } from '@/features/auth/guards';
+import { RequireAuth, RequirePermission } from '@/features/auth/guards';
 import type { PermissionInput, PermissionMode } from '@/features/auth/permissions';
 
 /**
@@ -11,6 +11,21 @@ export function page(loader: () => Promise<{ default: ComponentType }>) {
   return async () => {
     const mod = await loader();
     return { Component: mod.default };
+  };
+}
+
+/**
+ * Hisob talab qiladigan marshrutlar (mehmonga kirish taklif qilinadi). O'ralmagan sahifalar hammaga ochiq.
+ * @example withAuth([{ path: 'lists', lazy: page(...) }])
+ */
+export function withAuth(children: RouteObject[]): RouteObject {
+  return {
+    element: (
+      <RequireAuth>
+        <Outlet />
+      </RequireAuth>
+    ),
+    children,
   };
 }
 

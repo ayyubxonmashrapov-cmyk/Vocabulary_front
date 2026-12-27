@@ -7,7 +7,7 @@ import { RootLayout } from '@/components/layout/RootLayout';
 import { PageLoader } from '@/components/ui';
 import { accountRoutes } from '@/features/account/routes';
 import { adminUsersRoutes } from '@/features/admin-users/routes';
-import { RequireAuth, RequireGuest } from '@/features/auth/guards';
+import { RequireGuest } from '@/features/auth/guards';
 import { authRoutes } from '@/features/auth/routes';
 import { dictionaryRoutes } from '@/features/dictionary/routes';
 import { discoveryRoutes } from '@/features/discovery/routes';
@@ -15,6 +15,7 @@ import { studyRoutes } from '@/features/study/routes';
 import { taxonomyRoutes } from '@/features/taxonomy/routes';
 import { wordListsRoutes } from '@/features/word-lists/routes';
 import { wordRelationsRoutes } from '@/features/word-relations/routes';
+import { withAuth } from './route-helpers';
 
 /**
  * Marshrutlar daraxti. Feature agentlar bu faylni EMAS, o'z `features/<x>/routes.tsx`
@@ -36,24 +37,23 @@ export const routes: RouteObject[] = [
       },
       {
         path: '/',
-        element: (
-          <RequireAuth>
-            <AppLayout />
-          </RequireAuth>
-        ),
+        element: <AppLayout />,
         children: [
           {
             // Layout saqlanib qolishi uchun xatolar shu yerda ushlanadi
             errorElement: <ErrorPage />,
             children: [
+              // Hammaga ochiq (history bundan mustasno, u o'z routes.tsx'ida o'ralgan)
               ...dictionaryRoutes,
-              ...accountRoutes,
-              ...adminUsersRoutes,
-              ...taxonomyRoutes,
-              // Learner features (Phase 0)
-              ...wordListsRoutes,
-              ...studyRoutes,
               ...discoveryRoutes,
+              withAuth([
+                ...accountRoutes,
+                ...adminUsersRoutes,
+                ...taxonomyRoutes,
+                // Learner features (Phase 0)
+                ...wordListsRoutes,
+                ...studyRoutes,
+              ]),
               ...wordRelationsRoutes,
               { path: '*', element: <NotFoundPage /> },
             ],

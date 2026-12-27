@@ -100,7 +100,7 @@ export default function HomePage() {
       )}
 
       {/* ---------- Kun so'zi + yaqinda ko'rilganlar (slotlar: Agent D) ---------- */}
-      <div className="grid gap-4 empty:hidden lg:grid-cols-2">
+      <div className="grid gap-4 empty:hidden lg:grid-cols-2 lg:[&>:only-child]:col-span-2">
         <WordOfTheDayCard />
         <RecentlyViewed />
       </div>
