@@ -134,7 +134,8 @@ relations (see the comments in the file).
 | `withPermission(perm, routes)` (`@/app/route-helpers`) | Wraps a group of routes in a permission guard (in your `routes.tsx`)                                                                                                                                                                   |
 | `page(() => import('./pages/X'))`                      | Lazy route loader: `{ path: 'x', lazy: page(() => import('./pages/X')) }`                                                                                                                                                              |
 
-GET endpoints are open to any logged-in user. Only `users:read` guards a read. Mutations need
+GET endpoints are open to any logged-in user, except user data (`/users`, `/user-roles`,
+`/user-permissions`), which needs `users:read`. Mutations need
 `resource:action` (the full list is in `features/auth/permissions.ts`).
 
 ### UI kit: `@/components/ui`
