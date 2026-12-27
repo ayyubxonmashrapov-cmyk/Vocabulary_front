@@ -35,7 +35,7 @@ import { MeaningItem, type MeaningActions } from '../components/word/MeaningItem
 import { PronunciationList } from '../components/word/PronunciationList';
 import { PropertyPickerModal } from '../components/word/PropertyPickerModal';
 import { WordFormModal } from '../components/WordFormModal';
-import { useReorderMeanings } from '../hooks';
+import { useReorderMeanings, useWord } from '../hooks';
 
 type WordMeaning = WordDetail['meanings'][number];
 
@@ -53,7 +53,7 @@ export default function WordDetailPage() {
   const [dialog, setDialog] = useState<Dialog | null>(null);
   const close = () => setDialog(null);
 
-  const word = wordHooks.useOne(id);
+  const word = useWord(id);
   const w = word.data;
   const dictionary = dictionaryHooks.useOne(w?.dictionaryId);
   const sourceLanguageId = dictionary.data?.sourceLanguageId;

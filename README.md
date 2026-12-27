@@ -61,9 +61,17 @@ src/
     dictionary/              /, /dictionaries[/:id], /words/:id                     (placeholders)
     taxonomy/                /admin/languages (REFERENCE CRUD), parts-of-speech, property-categories,
                              properties, pronunciation-categories                    (placeholders)
+    offline/                 downloaded dictionaries: IndexedDB copy, local search, download buttons
   lib/                       cn, storage, format, zod-helpers, useDebounce, useListParams, theme/
   styles/index.css           design tokens (CSS variables), light and dark
 ```
+
+**Downloaded dictionaries.** A visitor can download a dictionary, and search, the dictionary's word
+list and word pages then read the copy in IndexedDB instead of the API. Searching all dictionaries
+uses the copies only when every active dictionary is downloaded. Copies are compared with the server
+on page load and once an hour. Editing content in this browser marks them stale, and search goes
+back to the API until they are updated. `offline/search.ts` mirrors the backend search
+(`word.service.ts`, `search.service.ts`), so change both together.
 
 Every feature folder has the same shape:
 

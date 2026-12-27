@@ -6,6 +6,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
 import { api, getErrorMessage, unwrap } from '@/api/client';
 import type { ApiResponse, ID } from '@/api/types';
+import { findLocalWord } from '@/features/offline/store';
 import type {
   CreateWordRelationDto,
   UpdateWordRelationDto,
@@ -39,7 +40,11 @@ export const wordRelationsApi = {
 export function useWordRelations(wordId: ID | undefined) {
   return useQuery({
     queryKey: wordRelationKeys.forWord(wordId ?? 0),
-    queryFn: () => wordRelationsApi.forWord(wordId as ID),
+    queryFn: async (): Promise<WordRelationsResponse> => {
+      const id = wordId as ID;
+      const local = await findLocalWord(id);
+      return local ? { wordId: id, groups: local.word.relations } : wordRelationsApi.forWord(id);
+    },
     enabled: !!wordId,
   });
 }

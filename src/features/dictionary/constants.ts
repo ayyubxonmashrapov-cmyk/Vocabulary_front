@@ -20,6 +20,9 @@ export const CEFR_VARIANTS: Record<CefrLevel, BadgeVariant> = {
   c2: 'warning',
 };
 
+/** Barcha faol lug'atlar ro'yxati. Bitta kalit: bosh sahifa va oflayn qidiruv bir so'rovni bo'lishadi */
+export const ACTIVE_DICTIONARIES_QUERY = { isActive: true, limit: 100 };
+
 /** Bosh sahifadagi qidiruv natijalari soni */
 export const HOME_RESULTS_LIMIT = 10;
 

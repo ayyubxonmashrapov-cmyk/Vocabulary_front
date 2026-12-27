@@ -3,7 +3,13 @@
  * hook'lar ustiga qurilgan — query kalitlari resurs nomi bilan boshlanadi, shuning
  * uchun mutatsiyalardagi invalidatsiya ularni ham yangilaydi.
  */
-import { useMutation, useQueries, useQueryClient } from '@tanstack/react-query';
+import {
+  keepPreviousData,
+  useMutation,
+  useQueries,
+  useQuery,
+  useQueryClient,
+} from '@tanstack/react-query';
 import { useMemo } from 'react';
 import { toast } from 'sonner';
 import { getErrorMessage } from '@/api/client';
@@ -17,7 +23,19 @@ import {
   propertyHooks,
   wordHooks,
 } from '@/api/resources';
-import type { Dictionary, ID, Property, PropertyCategory, WordDetail } from '@/api/types';
+import type {
+  Dictionary,
+  ID,
+  Paginated,
+  Property,
+  PropertyCategory,
+  WordDetail,
+  WordListItem,
+  WordQuery,
+} from '@/api/types';
+import { searchWords } from '@/features/offline/search';
+import { findLocalWord, getLocalDictionaries } from '@/features/offline/store';
+import { ACTIVE_DICTIONARIES_QUERY } from './constants';
 
 const OPTIONS_LIMIT = 100;
 
@@ -28,7 +46,34 @@ export function useLanguages(enabled = true) {
 
 /** Faol lug'atlar (bosh sahifa: selektor, kartalar, natijalardagi lug'at nomi). */
 export function useActiveDictionaries() {
-  return dictionaryHooks.useList({ isActive: true, limit: OPTIONS_LIMIT });
+  return dictionaryHooks.useList(ACTIVE_DICTIONARIES_QUERY);
+}
+
+/** Bitta lug'at so'zlari ro'yxati: yuklab olingan nusxadan, bo'lmasa serverdan. */
+export function useDictionaryWords(query: WordQuery & { dictionaryId: ID }, enabled: boolean) {
+  return useQuery({
+    queryKey: wordHooks.keys.list(query),
+    queryFn: async (): Promise<Paginated<WordListItem>> => {
+      const local = await getLocalDictionaries(query.dictionaryId);
+      return local ? searchWords(local, query) : wordHooks.api.list(query);
+    },
+    enabled,
+    placeholderData: keepPreviousData,
+  });
+}
+
+/** So'z sahifasi ma'lumoti: yuklab olingan nusxadan, bo'lmasa serverdan. */
+export function useWord(id: string) {
+  return useQuery({
+    queryKey: wordHooks.keys.detail(id),
+    queryFn: async (): Promise<WordDetail> => {
+      const local = await findLocalWord(Number(id));
+      if (!local) return wordHooks.api.get(id);
+      const { relations: _relations, ...word } = local.word;
+      return { ...word, dictionary: { id: local.dictionary.id, title: local.dictionary.title } };
+    },
+    enabled: id !== '',
+  });
 }
 
 /** Tilning so'z turkumlari (lug'atning manba tili bo'yicha). */

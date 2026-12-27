@@ -8,6 +8,14 @@ import { toast } from 'sonner';
 import { api, cleanParams, getErrorMessage, unwrap } from '@/api/client';
 import type { ApiResponse, Paginated, WordListItem } from '@/api/types';
 import { useAuth } from '@/features/auth/useAuth';
+import {
+  didYouMean,
+  searchMeanings,
+  searchWords,
+  suggestWords,
+  type LocalDictionary,
+} from '@/features/offline/search';
+import { getLocalDictionaries } from '@/features/offline/store';
 import type {
   DidYouMeanItem,
   MeaningHit,
@@ -211,11 +219,26 @@ export function useRecordSearch() {
 /* Qidiruv                                                             */
 /* ------------------------------------------------------------------ */
 
+/** Lug'at yuklab olingan bo'lsa shu yerda, aks holda serverda qidiradi (natija shakli bir xil) */
+async function searchIn<T>(
+  dictionaryId: number | undefined,
+  local: (dictionaries: LocalDictionary[]) => T,
+  remote: () => Promise<T>,
+): Promise<T> {
+  const dictionaries = await getLocalDictionaries(dictionaryId);
+  return dictionaries ? local(dictionaries) : remote();
+}
+
 export function useSuggest(q: string, dictionaryId: number | undefined, enabled: boolean) {
   const nq = normalizeText(q);
   return useQuery({
     queryKey: discoveryKeys.suggest(nq, dictionaryId),
-    queryFn: () => discoveryApi.suggest(nq, dictionaryId),
+    queryFn: () =>
+      searchIn(
+        dictionaryId,
+        (local) => ({ items: suggestWords(local, nq) }),
+        () => discoveryApi.suggest(nq, dictionaryId),
+      ),
     enabled: enabled && nq.length > 0,
     placeholderData: keepPreviousData,
     staleTime: 60 * 1000,
@@ -226,7 +249,12 @@ export function useDidYouMean(q: string, dictionaryId: number | undefined, enabl
   const nq = normalizeText(q);
   return useQuery({
     queryKey: discoveryKeys.didYouMean(nq, dictionaryId),
-    queryFn: () => discoveryApi.didYouMean(nq, dictionaryId),
+    queryFn: () =>
+      searchIn(
+        dictionaryId,
+        (local) => ({ items: didYouMean(local, nq) }),
+        () => discoveryApi.didYouMean(nq, dictionaryId),
+      ),
     enabled: enabled && nq.length >= 2,
     staleTime: 60 * 1000,
   });
@@ -235,7 +263,12 @@ export function useDidYouMean(q: string, dictionaryId: number | undefined, enabl
 export function useWordSearch(query: WordSearchQuery, enabled = true) {
   return useQuery({
     queryKey: discoveryKeys.words(query),
-    queryFn: () => discoveryApi.words(query),
+    queryFn: () =>
+      searchIn(
+        query.dictionaryId,
+        (local) => searchWords(local, query),
+        () => discoveryApi.words(query),
+      ),
     enabled: enabled && query.search.length > 0,
     placeholderData: keepPreviousData,
   });
@@ -244,7 +277,12 @@ export function useWordSearch(query: WordSearchQuery, enabled = true) {
 export function useMeaningSearch(query: SearchMeaningsQuery, enabled = true) {
   return useQuery({
     queryKey: discoveryKeys.meanings(query),
-    queryFn: () => discoveryApi.meanings(query),
+    queryFn: () =>
+      searchIn(
+        query.dictionaryId,
+        (local) => searchMeanings(local, query),
+        () => discoveryApi.meanings(query),
+      ),
     enabled: enabled && query.q.length > 0,
     placeholderData: keepPreviousData,
   });
