@@ -9,14 +9,16 @@ import {
   MenuSeparator,
   useConfirm,
 } from '@/components/ui';
+import { SignInLinks } from '@/features/auth/components/SignInLinks';
 import { useAuth } from '@/features/auth/useAuth';
 import { fullName } from '@/lib/format';
 
 export function UserMenu() {
-  const { user, isSuperadmin, signout, signoutAll } = useAuth();
+  const { user, isLoading, isSuperadmin, signout, signoutAll } = useAuth();
   const navigate = useNavigate();
   const confirm = useConfirm();
-  if (!user) return null;
+  if (isLoading) return null;
+  if (!user) return <SignInLinks size="sm" signupClassName="hidden md:inline-flex" />;
   const name = fullName(user);
 
   return (

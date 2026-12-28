@@ -13,6 +13,7 @@ import {
 import { createPortal } from 'react-dom';
 import { Link, useNavigate } from 'react-router-dom';
 import { Input } from '@/components/ui';
+import { useAuth } from '@/features/auth/useAuth';
 import { cn } from '@/lib/cn';
 import { useDebounce } from '@/lib/useDebounce';
 import {
@@ -73,6 +74,7 @@ export function SearchAutocomplete({
   'aria-label': ariaLabel,
 }: SearchAutocompleteProps) {
   const navigate = useNavigate();
+  const { isAuthenticated } = useAuth();
   const recordSearch = useRecordSearch();
   const removeRecent = useHistoryMutation((id: number) => discoveryApi.removeSearch(id));
 
@@ -122,7 +124,7 @@ export function SearchAutocomplete({
   /* ----------------------------- data ------------------------------ */
   const trimmed = text.trim();
   const debounced = useDebounce(trimmed, SUGGEST_DEBOUNCE_MS);
-  const showRecent = open && trimmed === '';
+  const showRecent = isAuthenticated && open && trimmed === '';
   const suggest = useSuggest(debounced, dictionaryId, open && trimmed !== '');
   const recent = useRecentSearches(DROPDOWN_RECENT_LIMIT, showRecent);
 

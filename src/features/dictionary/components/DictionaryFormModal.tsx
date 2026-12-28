@@ -27,7 +27,7 @@ export function DictionaryFormModal({
   editing?: Dictionary | null;
   onCreated?: (d: Dictionary) => void;
 }) {
-  const languages = useLanguages();
+  const languages = useLanguages(open);
   const create = dictionaryHooks.useCreate({ silentError: true });
   const update = dictionaryHooks.useUpdate({ silentError: true });
   const options = (languages.data?.items ?? []).map((l) => ({

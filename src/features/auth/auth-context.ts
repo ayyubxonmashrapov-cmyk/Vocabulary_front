@@ -15,15 +15,15 @@ export interface AuthContextValue {
   signin: (dto: SignInDto) => Promise<Me>;
   /** Ro'yxatdan o'tish (backend darhol sessiya ochadi). */
   signup: (dto: SignUpDto) => Promise<Me>;
-  /** Joriy qurilmadan chiqish → /login */
+  /** Joriy qurilmadan chiqish → bosh sahifa (mehmon sifatida) */
   signout: () => Promise<void>;
-  /** Barcha qurilmalardan chiqish → /login */
+  /** Barcha qurilmalardan chiqish → bosh sahifa (mehmon sifatida) */
   signoutAll: () => Promise<void>;
   /**
-   * Lokal chiqish (API chaqirmaydi): query keshini va auth holatini tozalaydi, /login ga o'tadi.
+   * Lokal chiqish (API chaqirmaydi): query keshini va auth holatini tozalaydi, `to` ga (default: /login) o'tadi.
    * Server cookie'larni allaqachon tozalagan holatlar uchun (joriy sessiyani bekor qilish, parol almashtirish).
    */
-  clearSession: () => void;
+  clearSession: (to?: string) => void;
   /** Profil o'zgargach (avatar, ism, rollar) /auth/me ni qayta yuklash */
   refetchMe: () => Promise<Me | null>;
   /** `hasPermission('languages:create')`, `hasPermission(['a:b','c:d'], 'all')` */

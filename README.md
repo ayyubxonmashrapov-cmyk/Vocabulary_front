@@ -61,9 +61,17 @@ src/
     dictionary/              /, /dictionaries[/:id], /words/:id                     (placeholders)
     taxonomy/                /admin/languages (REFERENCE CRUD), parts-of-speech, property-categories,
                              properties, pronunciation-categories                    (placeholders)
+    offline/                 downloaded dictionaries: IndexedDB copy, local search, download buttons
   lib/                       cn, storage, format, zod-helpers, useDebounce, useListParams, theme/
   styles/index.css           design tokens (CSS variables), light and dark
 ```
+
+**Downloaded dictionaries.** A visitor can download a dictionary, and search, the dictionary's word
+list and word pages then read the copy in IndexedDB instead of the API. Searching all dictionaries
+uses the copies only when every active dictionary is downloaded. Copies are compared with the server
+on page load and once an hour. Editing content in this browser marks them stale, and search goes
+back to the API until they are updated. `offline/search.ts` mirrors the backend search
+(`word.service.ts`, `search.service.ts`), so change both together.
 
 Every feature folder has the same shape:
 
@@ -128,13 +136,20 @@ relations (see the comments in the file).
 | `refetchMe()`                                          | Call after changing the profile or avatar so the header avatar and name update                                                                                                                                                         |
 | `<Can perm=… fallback?>`                               | `<Can perm="dictionaries:create"><Button>Qo'shish</Button></Can>`                                                                                                                                                                      |
 | `<RequirePermission perm=… fallback?>`                 | Page-level guard (default fallback is `<Forbidden/>`)                                                                                                                                                                                  |
-| `<RequireAuth>`, `<RequireGuest>`                      | Already applied in `app/router.tsx`                                                                                                                                                                                                    |
+| `<RequireAuth>`, `<RequireGuest>`                      | Already applied through `withAuth` and `app/router.tsx`                                                                                                                                                                                |
 | `PermissionKey`, `manage(resource)`                    | Typed permission keys; `manage('words')` → `['words:create','words:update','words:delete']`                                                                                                                                            |
 | `authApi`, `AUTH_ME_KEY`, `AUTH_SESSIONS_KEY`          | `authApi.sessions()`, `authApi.revokeSession(id)`, `authApi.signoutAll()`                                                                                                                                                              |
 | `withPermission(perm, routes)` (`@/app/route-helpers`) | Wraps a group of routes in a permission guard (in your `routes.tsx`)                                                                                                                                                                   |
 | `page(() => import('./pages/X'))`                      | Lazy route loader: `{ path: 'x', lazy: page(() => import('./pages/X')) }`                                                                                                                                                              |
 
-GET endpoints are open to any logged-in user. Only `users:read` guards a read. Mutations need
+The dictionary works without an account. Home, dictionaries, words, search and the word of the day are
+public, and guests see only active dictionaries. Routes that need an account are wrapped in
+`withAuth([...])` (`@/app/route-helpers`): guests see `<SignInRequired/>` there. For a single action,
+show `<SignInPrompt/>`, as `SaveWordButton` does: the word is saved after sign-in. Pass
+`isAuthenticated` as `enabled` to queries for personal data on public pages.
+
+Other GET endpoints are open to any logged-in user, except user data (`/users`, `/user-roles`,
+`/user-permissions`), which needs `users:read`. Mutations need
 `resource:action` (the full list is in `features/auth/permissions.ts`).
 
 ### UI kit: `@/components/ui`

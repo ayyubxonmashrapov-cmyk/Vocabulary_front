@@ -1,4 +1,4 @@
-import { Outlet } from 'react-router-dom';
+import { Link, Outlet } from 'react-router-dom';
 import { Logo } from './Logo';
 import { ThemeToggle } from './ThemeToggle';
 
@@ -41,6 +41,11 @@ export function AuthLayout() {
         <main className="flex flex-1 items-center justify-center px-4 pb-12 sm:px-8">
           <div className="w-full max-w-md">
             <Outlet />
+            <p className="mt-3 text-center text-sm text-muted-foreground">
+              <Link to="/" className="hover:text-foreground hover:underline">
+                Lug'atdan hisobsiz foydalanish
+              </Link>
+            </p>
           </div>
         </main>
       </div>

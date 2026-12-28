@@ -27,11 +27,13 @@ export interface NavGroup {
   items: NavItem[];
 }
 
-/** Ruxsat bo'yicha filtrlab, bo'limlarga guruhlaydi. */
+/** Ruxsat bo'yicha filtrlab, bo'limlarga guruhlaydi. Mehmonga "Hisob" bo'limi ko'rsatilmaydi. */
 export function buildNav(
   can: (perm: NavItem['perm'], mode?: NavItem['permMode']) => boolean,
+  isAuthenticated: boolean,
 ): NavGroup[] {
   return (Object.keys(NAV_SECTIONS) as NavSection[])
+    .filter((section) => isAuthenticated || section !== 'account')
     .map((section) => ({
       section,
       label: NAV_SECTIONS[section],

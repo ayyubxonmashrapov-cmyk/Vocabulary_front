@@ -2,20 +2,16 @@ import { ShieldOff } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { Link, Navigate, useLocation } from 'react-router-dom';
 import { buttonVariants, EmptyState, PageLoader } from '@/components/ui';
-import { safeNext, signOutIntent } from './next';
+import { SignInRequired } from './components/SignInRequired';
+import { safeNext } from './next';
 import type { PermissionInput, PermissionMode } from './permissions';
 import { useAuth } from './useAuth';
 
-/** Tizimga kirmagan foydalanuvchini `/login?next=…` ga yo'naltiradi. */
+/** Hisob talab qiladigan sahifa: mehmonga o'rniga kirish taklifi ko'rsatiladi (layout saqlanadi). */
 export function RequireAuth({ children }: { children: ReactNode }) {
   const { user, isLoading } = useAuth();
-  const location = useLocation();
-  if (isLoading) return <PageLoader className="min-h-screen" />;
-  if (!user) {
-    if (signOutIntent.active) return <Navigate to="/login" replace />;
-    const next = location.pathname + location.search;
-    return <Navigate to={`/login?next=${encodeURIComponent(next)}`} replace />;
-  }
+  if (isLoading) return <PageLoader />;
+  if (!user) return <SignInRequired />;
   return <>{children}</>;
 }
 

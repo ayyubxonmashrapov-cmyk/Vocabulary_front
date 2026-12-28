@@ -44,7 +44,7 @@ export default function DictionariesPage() {
   const remove = dictionaryHooks.useRemove();
   const modal = useCrudModal<Dictionary>();
   const confirm = useConfirm();
-  const { hasPermission } = useAuth();
+  const { hasPermission, isAuthenticated } = useAuth();
   const canUpdate = hasPermission('dictionaries:update');
   const canDelete = hasPermission('dictionaries:delete');
 
@@ -190,15 +190,18 @@ export default function DictionariesPage() {
             placeholder="Nomi bo'yicha qidirish…"
             className="sm:max-w-sm"
           />
-          <div className="sm:w-48">
-            <Select
-              aria-label="Holat"
-              value={status}
-              onChange={(e) => setFilter('status', e.target.value)}
-              placeholder="Barcha holatlar"
-              options={STATUS_OPTIONS}
-            />
-          </div>
+          {/* Mehmonga faqat faol lug'atlar keladi */}
+          {isAuthenticated && (
+            <div className="sm:w-48">
+              <Select
+                aria-label="Holat"
+                value={status}
+                onChange={(e) => setFilter('status', e.target.value)}
+                placeholder="Barcha holatlar"
+                options={STATUS_OPTIONS}
+              />
+            </div>
+          )}
         </div>
         {body}
         <Pagination

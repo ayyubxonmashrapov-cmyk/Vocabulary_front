@@ -7,6 +7,7 @@ import { RecentlyViewed } from '@/features/discovery/RecentlyViewed';
 import { SearchAutocomplete } from '@/features/discovery/SearchAutocomplete';
 import { SearchResults } from '@/features/discovery/SearchResults';
 import { WordOfTheDayCard } from '@/features/discovery/WordOfTheDayCard';
+import { OfflineSearchStatus } from '@/features/offline/OfflineControls';
 import { formatNumber } from '@/lib/format';
 import { DictionaryCard, DictionaryCardSkeleton } from '../components/DictionaryCard';
 import { SEARCH_MAX } from '../constants';
@@ -34,6 +35,9 @@ export default function HomePage() {
   const dictionaries = useActiveDictionaries();
   const dictItems = useMemo(() => dictionaries.data?.items ?? [], [dictionaries.data]);
   const dictTitles = useMemo(() => new Map(dictItems.map((d) => [d.id, d.title])), [dictItems]);
+  const searchedDictionaries = dictionaryId
+    ? dictItems.filter((d) => d.id === dictionaryId)
+    : dictItems;
 
   return (
     <div className="flex flex-col gap-10">
@@ -85,6 +89,9 @@ export default function HomePage() {
               />
             </div>
           </div>
+          <div className="mt-3 flex min-h-8 items-center">
+            <OfflineSearchStatus dictionaries={searchedDictionaries} />
+          </div>
         </div>
       </section>
 
@@ -100,7 +107,7 @@ export default function HomePage() {
       )}
 
       {/* ---------- Kun so'zi + yaqinda ko'rilganlar (slotlar: Agent D) ---------- */}
-      <div className="grid gap-4 empty:hidden lg:grid-cols-2">
+      <div className="grid gap-4 empty:hidden lg:grid-cols-2 lg:[&>:only-child]:col-span-2">
         <WordOfTheDayCard />
         <RecentlyViewed />
       </div>

@@ -20,7 +20,7 @@ export interface NavItem {
   section: NavSection;
   /** Bo'lim ichidagi tartib (kichigi tepada). Default 100. */
   order?: number;
-  /** Ruxsat (default mode: `any`). Berilmasa — barcha tizimga kirganlar ko'radi. */
+  /** Ruxsat (default mode: `any`). Berilmasa — hamma ko'radi (`account` bo'limi — faqat tizimga kirganlar). */
   perm?: PermissionInput;
   permMode?: PermissionMode;
   /** NavLink `end` — faqat aniq mos kelganda faol (masalan `/`) */

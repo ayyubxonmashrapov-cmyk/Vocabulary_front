@@ -1,5 +1,6 @@
 import { Flame } from 'lucide-react';
 import { Link } from 'react-router-dom';
+import { useAuth } from '@/features/auth/useAuth';
 import { cn } from '@/lib/cn';
 import { useStreak } from './api';
 
@@ -8,8 +9,9 @@ import { useStreak } from './api';
  * Hover/fokusda bugungi XP va kunlik maqsad ko'rsatiladi; bosilganda /progress ga o'tadi.
  */
 export function StreakBadge() {
-  const { data } = useStreak();
-  if (!data) return null;
+  const { isAuthenticated } = useAuth();
+  const { data } = useStreak(isAuthenticated);
+  if (!isAuthenticated || !data) return null;
 
   const { currentStreak, activeToday, todayXp, dailyGoalXp } = data;
   const goalReached = todayXp >= dailyGoalXp;

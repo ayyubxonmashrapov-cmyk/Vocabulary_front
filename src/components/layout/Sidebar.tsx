@@ -7,8 +7,11 @@ import { buildNav } from './navigation';
 
 /** Sidebar ichidagi navigatsiya (desktop va mobil drawer uchun umumiy). */
 export function SidebarNav({ onNavigate }: { onNavigate?: () => void }) {
-  const { hasPermission } = useAuth();
-  const groups = useMemo(() => buildNav(hasPermission), [hasPermission]);
+  const { hasPermission, isAuthenticated } = useAuth();
+  const groups = useMemo(
+    () => buildNav(hasPermission, isAuthenticated),
+    [hasPermission, isAuthenticated],
+  );
   const { pathname } = useLocation();
 
   // Ichma-ich marshrutlarda (`/study` va `/study/quiz`) faqat eng aniq mos kelgan band faol bo'ladi

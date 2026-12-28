@@ -6,7 +6,6 @@ import { getErrorMessage, getErrorStatus } from '@/api/client';
 import type { Me, SignInDto, SignUpDto } from '@/api/types';
 import { AUTH_ME_KEY, authApi } from './api';
 import { AuthContext, type AuthContextValue } from './auth-context';
-import { signOutIntent } from './next';
 import {
   checkPermission,
   SUPERADMIN_ROLE,
@@ -52,7 +51,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const signin = useCallback(
     async (dto: SignInDto) => {
       await authApi.signin(dto);
-      signOutIntent.reset();
       qc.removeQueries({ predicate: (q) => q.queryKey[0] !== AUTH_ME_KEY[0] });
       return loadMe();
     },
@@ -62,19 +60,21 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const signup = useCallback(
     async (dto: SignUpDto) => {
       await authApi.signup(dto);
-      signOutIntent.reset();
+      qc.removeQueries({ predicate: (q) => q.queryKey[0] !== AUTH_ME_KEY[0] });
       return loadMe();
     },
-    [loadMe],
+    [qc, loadMe],
   );
 
   /** Lokal chiqish: API chaqirmaydi (cookie'lar serverda allaqachon tozalangan bo'lsa). */
-  const clearSession = useCallback(() => {
-    signOutIntent.mark();
-    qc.clear();
-    qc.setQueryData(AUTH_ME_KEY, null);
-    navigate('/login', { replace: true });
-  }, [qc, navigate]);
+  const clearSession = useCallback(
+    (to = '/login') => {
+      qc.clear();
+      qc.setQueryData(AUTH_ME_KEY, null);
+      navigate(to, { replace: true });
+    },
+    [qc, navigate],
+  );
 
   const signout = useCallback(async () => {
     try {
@@ -82,7 +82,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     } catch {
       /* cookie baribir tozalanadi yoki muddati o'tgan — e'tiborsiz */
     }
-    clearSession();
+    clearSession('/');
     toast.success('Tizimdan chiqdingiz');
   }, [clearSession]);
 
@@ -94,7 +94,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       toast.error(getErrorMessage(err));
       return;
     }
-    clearSession();
+    clearSession('/');
   }, [clearSession]);
 
   const refetchMe = useCallback(async () => (await meQuery.refetch()).data ?? null, [meQuery]);

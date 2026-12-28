@@ -4,20 +4,11 @@ export function safeNext(next: string | null | undefined, fallback = '/'): strin
   return next;
 }
 
-/**
- * Foydalanuvchi o'zi chiqqanini belgilaydi: shunda `RequireAuth` `/login` ga `next`siz
- * yo'naltiradi (aks holda keyingi kirgan foydalanuvchi oldingi sahifaga — balki ruxsati
- * yo'q sahifaga — qaytarilardi). Muvaffaqiyatli kirishda qayta tiklanadi.
- */
-let manualSignOut = false;
-export const signOutIntent = {
-  mark: () => {
-    manualSignOut = true;
-  },
-  reset: () => {
-    manualSignOut = false;
-  },
-  get active() {
-    return manualSignOut;
-  },
-};
+/** `/login?next=<joriy sahifa>` — kirgandan keyin shu sahifaga qaytish uchun */
+export function authLink(
+  to: '/login' | '/signup',
+  { pathname, search }: { pathname: string; search: string },
+): string {
+  const next = pathname + search;
+  return next === '/' ? to : `${to}?next=${encodeURIComponent(next)}`;
+}

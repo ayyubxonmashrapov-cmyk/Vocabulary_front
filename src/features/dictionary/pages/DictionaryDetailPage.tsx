@@ -20,12 +20,13 @@ import {
 } from '@/components/ui';
 import { Can } from '@/features/auth/guards';
 import { useAuth } from '@/features/auth/useAuth';
+import { OfflineDictionaryActions } from '@/features/offline/OfflineControls';
 import { formatNumber } from '@/lib/format';
 import { useListParams } from '@/lib/useListParams';
 import { DictionaryFormModal } from '../components/DictionaryFormModal';
 import { PosBadge } from '../components/EntryBits';
 import { WordFormModal } from '../components/WordFormModal';
-import { usePartsOfSpeech, useToggleDictionaryActive } from '../hooks';
+import { useDictionaryWords, usePartsOfSpeech, useToggleDictionaryActive } from '../hooks';
 
 function Stat({ label, children }: { label: string; children: ReactNode }) {
   return (
@@ -74,9 +75,9 @@ export default function DictionaryDetailPage() {
     limit: 20,
   });
   const posFilter = Number(getFilter('pos')) || undefined;
-  const words = wordHooks.useList(
+  const words = useDictionaryWords(
     { ...params, dictionaryId: Number(id), partOfSpeechId: posFilter },
-    { enabled: !!d },
+    !!d,
   );
   const pos = usePartsOfSpeech(d?.sourceLanguageId);
   const wordModal = useCrudModal<Word>();
@@ -138,6 +139,7 @@ export default function DictionaryDetailPage() {
         description={d.description || undefined}
         actions={
           <>
+            <OfflineDictionaryActions dictionary={d} />
             <Can perm="dictionaries:update">
               <Button variant="outline" onClick={() => toggle(d)} loading={toggle.isPending}>
                 {d.isActive ? <PowerOff /> : <Power />}
